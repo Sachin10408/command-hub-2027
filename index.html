@@ -56,6 +56,16 @@
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script>
+      window.addEventListener('error', (e) => {
+        const el = document.getElementById('stage');
+        if (el) el.innerHTML = `<pre style="color:#1F1B18;background:#FFFBF6;padding:16px;border-radius:12px;white-space:pre-wrap;">Error: ${e.message}\n${e.filename || ''}:${e.lineno || ''}</pre>`;
+      });
+      window.addEventListener('unhandledrejection', (e) => {
+        const el = document.getElementById('stage');
+        if (el) el.innerHTML = `<pre style="color:#1F1B18;background:#FFFBF6;padding:16px;border-radius:12px;white-space:pre-wrap;">Promise Error: ${e.reason}</pre>`;
+      });
+    </script>
 
     <script type="module" src="./js/app.js"></script>
   </body>
