@@ -1,0 +1,26 @@
+{
+  "name": "Command Hub 2027 — New Year Celebration",
+  "short_name": "2027 Hub",
+  "description": "A personalized 3D New Year 2027 celebration, cricket manifestation & fortune deck crafted by Sachin Karthik.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF3EB",
+  "theme_color": "#C86D51",
+  "categories": ["entertainment", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
