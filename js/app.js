@@ -22,7 +22,17 @@ class CommandHubApp {
     this.progressEl = document.getElementById('progress-fill');
     this.toastEl = document.getElementById('toast');
 
-    this.scene3d = new Scene3D(this.sceneEl, this.audio);
+    try {
+  this.scene3d = new Scene3D(this.sceneEl, this.audio);
+} catch (err) {
+  console.warn('3D scene disabled:', err);
+  this.scene3d = {
+    setSlideContext() {},
+    spawnCrackerBurst() {},
+    startRideTransition(_r, _p, cb) { cb?.(); }
+  };
+    }
+    
     this.state = this.loadState();
     this.toastTimer = null;
 
