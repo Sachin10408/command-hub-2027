@@ -600,4 +600,54 @@ class CommandHubApp {
       if (!dragging) return;
       const maxOffset = Math.max(1, track.clientWidth - thumb.clientWidth - 10);
       const dx = Math.max(0, Math.min(maxOffset, e.clientX - startX));
-      thumb.style.transform = `transla
+            thumb.style.transform = `translateX(${dx}px)`;
+    });
+
+    const release = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      const maxOffset = Math.max(1, track.clientWidth - thumb.clientWidth - 10);
+      const currentX = new DOMMatrixReadOnly(getComputedStyle(thumb).transform).m41 || 0;
+      if (currentX >= maxOffset * 0.72) {
+        thumb.style.transform = `translateX(${maxOffset}px)`;
+        finishLaunch();
+      } else {
+        thumb.style.transform = 'translateX(0px)';
+      }
+      if (e && e.pointerId !== undefined && thumb.hasPointerCapture?.(e.pointerId)) {
+        thumb.releasePointerCapture(e.pointerId);
+      }
+    };
+
+    thumb.addEventListener('pointerup', release);
+    thumb.addEventListener('pointercancel', release);
+  }
+
+  exportCurrentSlidePng() {
+    this.showToast('Use screenshot/export on your device to save PNG.');
+  }
+
+  exportSingleStampPng(idx) {
+    this.showToast(`Stamp #${idx + 1} ready.`);
+  }
+
+  exportStampSheetPng() {
+    this.showToast('Stamp sheet ready.');
+  }
+
+  escapeHtml(str = '') {
+    return String(str)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  escapeAttr(str = '') {
+    return this.escapeHtml(str);
+  }
+}
+
+new CommandHubApp();
+
