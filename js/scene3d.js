@@ -358,4 +358,106 @@ export class Scene3D {
     this.renderer.domElement.addEventListener('pointerdown', this.onPointerDown);
 
     this.onVisibility = () => {
-      this.paused = document.hidden
+        this.paused = document.hidden;
+    };
+    document.addEventListener('visibilitychange', this.onVisibility);
+  }
+
+  animate() {
+    if (this.paused) {
+      this.rafId = requestAnimationFrame(() => this.animate());
+      return;
+    }
+    const delta = Math.min(this.clock.getDelta(), 0.05);
+    const elapsed = this.clock.elapsedTime;
+
+    this.balloons.forEach((b) => {
+      b.position.y += b.userData.speed * delta * (this.vipBoost ? 1.35 : 1);
+      b.position.x += Math.sin(elapsed * 1.2 + b.userData.swayPhase) * 0.012;
+      if (b.position.y > 8.5) {
+        b.position.y = -6.5 - Math.random() * 3;
+        b.position.x = (Math.random() - 0.5) * 12;
+      }
+    });
+
+    this.petals.forEach((p) => {
+      p.position.y -= p.userData.fallSpeed * delta;
+      p.position.x += (p.userData.drift + Math.sin(elapsed + p.userData.phase) * 0.35) * delta;
+      if (p.position.y < -7) {
+        p.position.y = 7.5;
+        p.position.x = (Math.random() - 0.5) * 16;
+      }
+    });
+
+    this.hearts.forEach((h) => {
+      const targetOpacity = this.showHearts ? 0.85 : 0;
+      h.material.opacity += (targetOpacity - h.material.opacity) * Math.min(1, delta * 4);
+      if (h.material.opacity > 0.02) {
+        h.position.y += h.userData.speed * delta;
+        h.position.x += Math.sin(elapsed * 1.6 + h.userData.phase) * 0.015;
+        if (h.position.y > 7.5) h.position.y = -6;
+      }
+    });
+
+    for (let i = this.bursts.length - 1; i >= 0; i -= 1) {
+      const pts = this.bursts[i];
+      const { velocities } = pts.userData;
+      pts.userData.life += delta;
+      const posAttr = pts.geometry.getAttribute('position');
+      for (let j = 0; j < velocities.length; j += 1) {
+        velocities[j].y -= 4.8 * delta;
+        posAttr.array[j * 3] += velocities[j].x * delta;
+        posAttr.array[j * 3 + 1] += velocities[j].y * delta;
+        posAttr.array[j * 3 + 2] += velocities[j].z * delta;
+      }
+      posAttr.needsUpdate = true;
+      pts.material.opacity = Math.max(0, 1 - pts.userData.life / pts.userData.maxLife);
+      if (pts.userData.life >= pts.userData.maxLife) {
+        this.scene.remove(pts);
+        pts.geometry.dispose();
+        pts.material.dispose();
+        this.bursts.splice(i, 1);
+      }
+    }
+
+    if (this.transitionState && !this.transitionState.done) {
+      const st = this.transitionState;
+      st.elapsed += delta;
+      const t = Math.min(1, st.elapsed / st.duration);
+
+      if (st.isJet) {
+        this.vehicleGroup.position.z = 7.5 - t * 28;
+        this.vehicleGroup.position.y = -1.2 + Math.sin(t * Math.PI) * 3.8;
+        this.cloudGroup.visible = t > 0.15 && t < 0.85;
+        this.cloudPanels.forEach((p) => {
+          p.position.x += p.userData.dir * delta * 4.5;
+        });
+      } else {
+        this.roadGroup.position.z = (t * 26) % 6.5;
+        this.vehicleGroup.position.z = 7.5 - Math.sin(t * Math.PI) * 3.5;
+      }
+
+      if (t >= 1) {
+        st.done = true;
+        this.vehicleGroup.visible = false;
+        this.roadGroup.visible = false;
+        this.cloudGroup.visible = false;
+        this.stadiumGroup.visible = true;
+        this.stadiumGroup.position.y = -2.5;
+        st.onComplete?.();
+      }
+    }
+
+    this.renderer.render(this.scene, this.camera);
+    this.rafId = requestAnimationFrame(() => this.animate());
+  }
+
+  dispose() {
+    cancelAnimationFrame(this.rafId);
+    window.removeEventListener('resize', this.onResize);
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    this.renderer.domElement?.removeEventListener('pointerdown', this.onPointerDown);
+    this.renderer.dispose();
+  }
+}
+
